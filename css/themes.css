@@ -336,17 +336,11 @@ body {
 }
 .status-badge[data-status="待维修"]::before { background: #f59e0b; }
 
-.status-badge[data-status="未维修"] {
-    background: linear-gradient(135deg, #f1f5f9, #e2e8f0) !important;
-    color: #475569 !important;
+.status-badge[data-status="返厂维修"] {
+    background: linear-gradient(135deg, #ede9fe, #ddd6fe) !important;
+    color: #5b21b6 !important;
 }
-.status-badge[data-status="未维修"]::before { background: #94a3b8; }
-
-.status-badge[data-status="检修中"] {
-    background: linear-gradient(135deg, #cffafe, #a5f3fc) !important;
-    color: #155e75 !important;
-}
-.status-badge[data-status="检修中"]::before { background: #06b6d4; }
+.status-badge[data-status="返厂维修"]::before { background: #8b5cf6; }
 
 .status-badge[data-status="已维修"] {
     background: linear-gradient(135deg, #d1fae5, #a7f3d0) !important;

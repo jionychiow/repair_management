@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS repair_records (
     quantity INT DEFAULT 1,
     fault_description TEXT NOT NULL,
     received_date DATE NOT NULL,
-    status ENUM('待维修', '未维修', '检修中', '已维修', '报废') DEFAULT '待维修',
+    status ENUM('待维修', '返厂维修', '已维修', '报废') DEFAULT '待维修',
     priority ENUM('high', 'medium', 'low') DEFAULT 'medium',
     assigned_to VARCHAR(100),
     notes TEXT,

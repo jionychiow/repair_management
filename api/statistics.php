@@ -128,8 +128,7 @@ try {
         'avg_repair_days' => $avgRepairTime !== null ? round($avgRepairTime, 1) : 0,
         'status_counts' => [
             '待维修' => 0,
-            '未维修' => 0,
-            '检修中' => 0,
+            '返厂维修' => 0,
             '已维修' => 0,
             '报废' => 0
         ]

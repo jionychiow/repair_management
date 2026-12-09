@@ -37,7 +37,7 @@ CREATE TABLE `repair_records` (
   `quantity` int DEFAULT '1',
   `fault_description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `received_date` date NOT NULL,
-  `status` enum('待维修','未维修','检修中','已维修','报废') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '待维修',
+  `status` enum('待维修','返厂维修','已维修','报废') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT '待维修',
   `priority` enum('high','medium','low') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'medium',
   `assigned_to` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,

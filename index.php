@@ -72,6 +72,9 @@ header_remove('X-Powered-By');
         .col-md-3 > .card, .col-sm-6 > .card {
             position: relative;
         }
+        /* 修复PC端导出下拉菜单被卡片圆角裁切导致"功能缺失"的问题 */
+        #searchFilterCard { overflow: visible !important; }
+        #searchFilterCard .dropdown-menu { z-index: 1080; }
     </style>
 </head>
 
@@ -128,7 +131,7 @@ header_remove('X-Powered-By');
                 <div class="card text-white bg-warning">
                     <div class="card-body">
                         <i class="bi bi-wrench stat-card-icon"></i>
-                        <h5 class="card-title">检修中</h5>
+                        <h5 class="card-title">返厂维修</h5>
                         <h3 id="repairingCount">0</h3>
                     </div>
                 </div>
@@ -157,11 +160,8 @@ header_remove('X-Powered-By');
                     <button class="btn btn-outline-warning" onclick="filterByStatus('待维修')">
                         <i class="bi bi-clock"></i> 待维修
                     </button>
-                    <button class="btn btn-outline-secondary" onclick="filterByStatus('未维修')">
-                        <i class="bi bi-exclamation-triangle"></i> 未维修
-                    </button>
-                    <button class="btn btn-outline-info" onclick="filterByStatus('检修中')">
-                        <i class="bi bi-tools"></i> 检修中
+                    <button class="btn btn-outline-info" onclick="filterByStatus('返厂维修')">
+                        <i class="bi bi-send"></i> 返厂维修
                     </button>
                     <button class="btn btn-outline-success" onclick="filterByStatus('已维修')">
                         <i class="bi bi-check-circle"></i> 已维修
@@ -177,7 +177,7 @@ header_remove('X-Powered-By');
         </div>
 
         <!-- 搜索和筛选 -->
-        <div class="card mb-4">
+        <div class="card mb-4" id="searchFilterCard">
             <div class="card-body">
                 <div class="row">
                     <div class="col-lg-3 col-md-6 mb-2">
@@ -187,8 +187,7 @@ header_remove('X-Powered-By');
                         <select class="form-select" id="statusFilter" aria-label="按状态筛选">
                             <option value="">所有状态</option>
                             <option value="待维修">待维修</option>
-                            <option value="未维修">未维修</option>
-                            <option value="检修中">检修中</option>
+                            <option value="返厂维修">返厂维修</option>
                             <option value="已维修">已维修</option>
                             <option value="报废">报废</option>
                         </select>

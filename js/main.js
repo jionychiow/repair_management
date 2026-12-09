@@ -37,11 +37,10 @@ const CHART_PALETTE = [
 ];
 
 const STATUS_COLORS = {
-    '待维修': { bg: 'rgba(245, 158, 11, 0.85)', border: '#f59e0b' },
-    '未维修': { bg: 'rgba(148, 163, 184, 0.85)', border: '#94a3b8' },
-    '检修中': { bg: 'rgba(6, 182, 212, 0.85)', border: '#06b6d4' },
-    '已维修': { bg: 'rgba(16, 185, 129, 0.85)', border: '#10b981' },
-    '报废':   { bg: 'rgba(239, 68, 68, 0.85)', border: '#ef4444' }
+    '待维修':   { bg: 'rgba(245, 158, 11, 0.85)', border: '#f59e0b' },
+    '返厂维修': { bg: 'rgba(139, 92, 246, 0.85)', border: '#8b5cf6' },
+    '已维修':   { bg: 'rgba(16, 185, 129, 0.85)', border: '#10b981' },
+    '报废':     { bg: 'rgba(239, 68, 68, 0.85)', border: '#ef4444' }
 };
 
 // ========== 自定义弹窗系统（替代 alert/confirm，避免浏览器拦截） ==========
@@ -291,8 +290,7 @@ function displayRepairData(repairs) {
 
         const statusText = {
             '待维修': '待维修',
-            '未维修': '未维修',
-            '检修中': '检修中',
+            '返厂维修': '返厂维修',
             '已维修': '已维修',
             '报废': '报废'
         };
@@ -308,7 +306,7 @@ function displayRepairData(repairs) {
         if (repair.completion_time) {
             const completionTime = new Date(repair.completion_time);
             completionTimeDisplay = `<span class="completion-time">${completionTime.toLocaleDateString('zh-CN')} ${completionTime.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</span>`;
-        } else if (repair.status === '已维修' || repair.status === '报废') {
+        } else if (repair.status === '返厂维修' || repair.status === '已维修' || repair.status === '报废') {
             completionTimeDisplay = '<span class="no-completion-time">未记录</span>';
         }
 
@@ -445,7 +443,7 @@ function updateStatistics(stats) {
     // 从status_distribution数组中提取各状态的数量
     let statusCounts = {
         '已维修': 0,
-        '检修中': 0,
+        '返厂维修': 0,
         '报废': 0
     };
     
@@ -453,16 +451,16 @@ function updateStatistics(stats) {
     stats.status_distribution.forEach(item => {
         if (item.status === '已维修') {
             statusCounts['已维修'] = item.count;
-        } else if (item.status === '检修中') {
-            statusCounts['检修中'] = item.count;
+        } else if (item.status === '返厂维修') {
+            statusCounts['返厂维修'] = item.count;
         } else if (item.status === '报废') {
             statusCounts['报废'] = item.count;
         }
     });
     
-    // 更新已完成、检修中、无法修复的数量
+    // 更新已完成、返厂维修、无法修复的数量
     document.getElementById('completedRepairs').textContent = statusCounts['已维修'];
-    document.getElementById('repairingCount').textContent = statusCounts['检修中'];
+    document.getElementById('repairingCount').textContent = statusCounts['返厂维修'];
     document.getElementById('unrepairableCount').textContent = statusCounts['报废'];
 }
 
@@ -475,13 +473,12 @@ function initCharts() {
     statusChart = new Chart(statusCtx, {
         type: 'doughnut',
         data: {
-            labels: ['待维修', '未维修', '检修中', '已维修', '报废'],
+            labels: ['待维修', '返厂维修', '已维修', '报废'],
             datasets: [{
-                data: [0, 0, 0, 0, 0],
+                data: [0, 0, 0, 0],
                 backgroundColor: [
                     STATUS_COLORS['待维修'].bg,
-                    STATUS_COLORS['未维修'].bg,
-                    STATUS_COLORS['检修中'].bg,
+                    STATUS_COLORS['返厂维修'].bg,
                     STATUS_COLORS['已维修'].bg,
                     STATUS_COLORS['报废'].bg
                 ],
@@ -604,8 +601,7 @@ function updateCharts(stats) {
     // 更新状态分布图
     statusChart.data.datasets[0].data = [
         stats.status_counts['待维修'] || 0,
-        stats.status_counts['未维修'] || 0,
-        stats.status_counts['检修中'] || 0,
+        stats.status_counts['返厂维修'] || 0,
         stats.status_counts['已维修'] || 0,
         stats.status_counts['报废'] || 0
     ];
@@ -726,6 +722,20 @@ async function updateStatus(id, newStatus) {
         });
 }
 
+// 统一的导出下载方式
+// 说明：PC 浏览器会拦截在 await 之后调用的 window.open（弹窗拦截），
+// 而移动端浏览器通常不拦截，这就是"移动端正常、PC端失效"的原因。
+// 改用隐藏 <a> 触发下载，export.php 返回 Content-Disposition: attachment，
+// 浏览器会直接下载文件，不产生弹窗，PC/移动端均正常。
+function downloadExport(url) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
 // 导出数据
 async function exportData(format) {
     const search = document.getElementById('searchDevice').value;
@@ -752,7 +762,7 @@ async function exportData(format) {
         }
     }
 
-    window.open(`export.php?${params.toString()}`, '_blank');
+    downloadExport(`export.php?${params.toString()}`);
 }
 
 /// 显示日期范围导出模态框
@@ -809,7 +819,7 @@ async function exportByDateRange() {
     exportModal.hide();
 
     // 执行导出
-    window.open(`export.php?${params.toString()}`, '_blank');
+    downloadExport(`export.php?${params.toString()}`);
 
     // 模态框关闭后将焦点返回到导出按钮
     exportModalElement.addEventListener('hidden.bs.modal', function () {
@@ -852,7 +862,7 @@ async function updateStatus(id, newStatus) {
 
 // 显示状态更改模态框
 function showStatusModal(id, currentStatus) {
-    const statusOptions = ['待维修', '未维修', '检修中', '已维修', '报废'];
+    const statusOptions = ['待维修', '返厂维修', '已维修', '报废'];
     let optionsHtml = '';
     statusOptions.forEach(status => {
         const selected = status === currentStatus ? 'selected' : '';

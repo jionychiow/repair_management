@@ -110,8 +110,7 @@ try {
                                             <span class="badge bg-<?php
                                                 switch ($repair['status']) {
                                                     case '待维修': echo 'warning'; break;
-                                                    case '未维修': echo 'secondary'; break;
-                                                    case '检修中': echo 'info'; break;
+                                                    case '返厂维修': echo 'primary'; break;
                                                     case '已维修': echo 'success'; break;
                                                     case '报废': echo 'danger'; break;
                                                     default: echo 'secondary';

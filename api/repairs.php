@@ -148,6 +148,9 @@ switch ($method) {
             break;
         }
 
+        // 选择这些状态时自动记录完成时间（仅当记录尚无完成时间时，不覆盖手动设置）
+        $completionStatuses = ['返厂维修', '已维修', '报废'];
+
         try {
             if ($status !== null && $completionTime !== null) {
                 // 同时更新状态和完成时间
@@ -155,11 +158,18 @@ switch ($method) {
                 $stmt->execute([$status, $completionTime, $id]);
                 echo json_encode(['success' => true, 'message' => '状态和完成时间更新成功']);
             } elseif ($status !== null) {
-                // 只更新状态
-                $stmt = $pdo->prepare("UPDATE repair_records SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?");
-                $stmt->execute([$status, $id]);
-                echo json_encode(['success' => true, 'message' => '状态更新成功']);
-                        } elseif ($completionTime !== null) {
+                // 只更新状态；终态状态时自动填入完成时间（保留已有值）
+                if (in_array($status, $completionStatuses, true)) {
+                    $now = date('Y-m-d H:i:s');
+                    $stmt = $pdo->prepare("UPDATE repair_records SET status = ?, completion_time = COALESCE(completion_time, ?), updated_at = CURRENT_TIMESTAMP WHERE id = ?");
+                    $stmt->execute([$status, $now, $id]);
+                    echo json_encode(['success' => true, 'message' => '状态更新成功，已自动记录完成时间']);
+                } else {
+                    $stmt = $pdo->prepare("UPDATE repair_records SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?");
+                    $stmt->execute([$status, $id]);
+                    echo json_encode(['success' => true, 'message' => '状态更新成功']);
+                }
+            } elseif ($completionTime !== null) {
                 // 处理清除完成时间的情况
                 if ($completionTime === '__CLEAR__') {
                     // 清除完成时间
